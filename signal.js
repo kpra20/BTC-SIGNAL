@@ -120,17 +120,20 @@ if (fs.existsSync(STATE)) {
   }
 }
 
-  const resp = await fetch(url);
-const rawBody = await resp.text();
-let res;
-try {
-  res = JSON.parse(rawBody);
-} catch (err) {
-  console.log('[ERROR] Respons Twelve Data bukan JSON valid:', rawBody.slice(0, 300));
-  throw err;
+  if (!res.values || res.values.length < 60) {
+  const now = Date.now();
+  if (!sd.lastErr || now - sd.lastErr > 6 * 3600 * 1000) {
+    sd.lastErr = now;
+    out.push('BTC signal bot: no data from Twelve Data (' + (res.message || 'unknown error') + ')');
+  }
+} else {
+  const c = res.values.map(v => ({
+    t: Date.parse(v.datetime.replace(' ', ' ') + 'Z'),
+    o: +v.open, h: +v.high, l: +v.low, c: +v.close
+  })).sort((a, b) => a.t - b.t);
+  if (c[c.length - 1].t + 300000 > Date.now()) c.pop();
+  out.push(...analyze(c, sd, CFG));
 }
-  } else {
-    const c = res.values.map(v => ({
       t: Date.parse(v.datetime.replace(' ', 'T') + 'Z'),
       o: +v.open, h: +v.high, l: +v.low, c: +v.close
     })).sort((a, b) => a.t - b.t);
