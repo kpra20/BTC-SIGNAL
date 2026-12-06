@@ -107,18 +107,28 @@ const STATE = 'state.json';
 const { TD_KEY, TG_TOKEN, TG_CHAT } = process.env;
 
 async function main() {
-  const sd = fs.existsSync(STATE) ? JSON.parse(fs.readFileSync(STATE, 'utf8')) : {};
-  const before = JSON.stringify(sd);
-  const url = 'https://api.twelvedata.com/time_series?symbol=BTC/USD&interval=5min&outputsize=200&timezone=UTC&apikey=' + TD_KEY;
-  const res = await (await fetch(url)).json();
-  const out = [];
-
-  if (!res.values || res.values.length < 60) {
-    const now = Date.now();
-    if (!sd.lastErr || now - sd.lastErr > 6 * 3600 * 1000) {
-      sd.lastErr = now;
-      out.push('⚠️ BTC signal bot: no data from Twelve Data (' + (res.message || 'unknown error') + ')');
+  let sd = {};
+if (fs.existsSync(STATE)) {
+  const rawState = fs.readFileSync(STATE, 'utf8').trim();
+  if (rawState) {
+    try {
+      sd = JSON.parse(rawState);
+    } catch (err) {
+      console.log('[WARN] state.json tidak valid, reset ke {}:', err.message);
+      sd = {};
     }
+  }
+}
+
+  const resp = await fetch(url);
+const rawBody = await resp.text();
+let res;
+try {
+  res = JSON.parse(rawBody);
+} catch (err) {
+  console.log('[ERROR] Respons Twelve Data bukan JSON valid:', rawBody.slice(0, 300));
+  throw err;
+}
   } else {
     const c = res.values.map(v => ({
       t: Date.parse(v.datetime.replace(' ', 'T') + 'Z'),
