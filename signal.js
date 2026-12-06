@@ -128,9 +128,9 @@ if (fs.existsSync(STATE)) {
   }
 } else {
   const c = res.values.map(v => ({
-    t: Date.parse(v.datetime.replace(' ', ' ') + 'Z'),
-    o: +v.open, h: +v.high, l: +v.low, c: +v.close
-  })).sort((a, b) => a.t - b.t);
+  t: Date.parse(v.datetime.replace(' ', ' ') + 'Z'),
+  o: +v.open, h: +v.high, l: +v.low, c: +v.close
+})).sort((a, b) => a.t - b.t);
   if (c[c.length - 1].t + 300000 > Date.now()) c.pop();
   out.push(...analyze(c, sd, CFG));
 }
