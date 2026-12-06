@@ -13,7 +13,6 @@ function analyze(c, sd, CFG) {
   const N = CFG.N;
   if (j < 2 * N + CFG.ATR_N) {
     console.log([SKIP] index ${j}: data candle belum cukup (butuh minimal ${2 * N + CFG.ATR_N}));
-    return null;
   }
   const last = c[j];
   const w1 = c.slice(j - N, j), w2 = c.slice(j - 2 * N, j - N);
@@ -26,21 +25,17 @@ function analyze(c, sd, CFG) {
   }
   const buf = (sum / CFG.ATR_N) * CFG.BUFFER_ATR;
 
-  console.log(
-    [CHECK ${ts(last.t)}] close=${fmt(last.c)} | hh=${fmt(hh)} ll=${fmt(ll)} | hh2=${fmt(hh2)} ll2=${fmt(ll2)} | buf=${fmt(buf)}
-  );
+ console.log([CHECK ${ts(last.t)}] close=${fmt(last.c)} | hh=${fmt(hh)} ll=${fmt(ll)} | hh2=${fmt(hh2)} ll2=${fmt(ll2)} | buf=${fmt(buf)});
 
   if (CFG.SIDES !== 'buy' && last.c < ll && hh < hh2) {
     const entry = (ll + hh) / 2, sl = hh + buf, risk = sl - entry;
     const sig = { side: 'SELL', entry, sl, tp: entry - CFG.RR * risk, risk, t: last.t };
     console.log([SIGNAL SELL] entry=${fmt(sig.entry)} sl=${fmt(sig.sl)} tp=${fmt(sig.tp)});
-    return sig;
   }
   if (CFG.SIDES !== 'sell' && last.c > hh && ll > ll2) {
     const entry = (ll + hh) / 2, sl = ll - buf, risk = entry - sl;
     const sig = { side: 'BUY', entry, sl, tp: entry + CFG.RR * risk, risk, t: last.t };
-    console.log([SIGNAL BUY] entry=${fmt(sig.entry)} sl=${fmt(sig.sl)} tp=${fmt(sig.tp)});
-    return sig;
+   console.log([SIGNAL BUY] entry=${fmt(sig.entry)} sl=${fmt(sig.sl)} tp=${fmt(sig.tp)});
   }
 
   console.log([NO SIGNAL] belum ada breakout valid pada ${ts(last.t)});
